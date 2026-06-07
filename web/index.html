@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATALAYA IDS — Centro de Operaciones</title>
+<style>
+:root{
+  --fondo:#0a0f1a; --panel:#0f1626; --panel2:#131c30; --borde:#1f2c44;
+  --texto:#d7e2ee; --tenue:#7e8ba3; --cian:#22d3ee; --menta:#34d399;
+  --critica:#f43f5e; --alta:#fb923c; --media:#facc15; --baja:#38bdf8;
+  --mono:'JetBrains Mono','Fira Code',ui-monospace,'Cascadia Code',Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);
+  font-family:system-ui,Segoe UI,Roboto,sans-serif;font-size:14px}
+.mono{font-family:var(--mono)}
+header{display:flex;align-items:center;gap:14px;padding:14px 22px;
+  background:linear-gradient(90deg,#0b1424,#0f1c33);border-bottom:1px solid var(--borde)}
+header .logo{font-family:var(--mono);font-weight:700;font-size:20px;letter-spacing:2px;color:var(--cian)}
+header .logo b{color:var(--menta)}
+header .sub{color:var(--tenue);font-size:12px}
+header .estado{margin-left:auto;display:flex;gap:16px;align-items:center;font-family:var(--mono);font-size:12px}
+.latido{width:9px;height:9px;border-radius:50%;background:var(--menta);box-shadow:0 0 10px var(--menta);
+  display:inline-block;animation:pulso 1.6s infinite}
+@keyframes pulso{0%,100%{opacity:1}50%{opacity:.25}}
+main{padding:18px 22px;max-width:1500px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden}
+.kpi .v{font-family:var(--mono);font-size:28px;font-weight:700;color:var(--cian)}
+.kpi .l{color:var(--tenue);font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+.kpi.crit .v{color:var(--critica)} .kpi.warn .v{color:var(--alta)} .kpi.ok .v{color:var(--menta)}
+.grid{display:grid;grid-template-columns:2.6fr 1fr;gap:16px}
+.card{background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--menta)}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+select,input{background:var(--panel2);border:1px solid var(--borde);color:var(--texto);
+  border-radius:8px;padding:7px 10px;font-size:13px;font-family:var(--mono)}
+input{min-width:200px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--tenue);font-weight:600;font-size:11px;text-transform:uppercase;
+  padding:7px 8px;border-bottom:1px solid var(--borde);position:sticky;top:0;background:var(--panel)}
+td{padding:7px 8px;border-bottom:1px solid #16203400}
+tbody tr{border-bottom:1px solid #16203488}
+tbody tr:hover{background:var(--panel2)}
+.ip{font-family:var(--mono);color:var(--cian);cursor:pointer;text-decoration:underline dotted}
+.badge{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:20px;font-weight:700;white-space:nowrap}
+.b-CRITICA{background:#4c0519;color:#fda4af} .b-ALTA{background:#431407;color:#fed7aa}
+.b-MEDIA{background:#422006;color:#fde68a} .b-BAJA{background:#082f49;color:#bae6fd}
+.tabla-wrap{max-height:560px;overflow:auto}
+.mitre{font-family:var(--mono);font-size:11px;color:var(--tenue)}
+.pcap{color:var(--menta);text-decoration:none;font-family:var(--mono);font-size:11px}
+.barra{height:14px;border-radius:4px;margin:3px 0}
+.lista-dev{max-height:280px;overflow:auto}
+.dev{display:flex;justify-content:space-between;padding:7px 6px;border-bottom:1px solid #16203488;cursor:pointer}
+.dev:hover{background:var(--panel2)}
+/* panel lateral */
+#cajon{position:fixed;top:0;right:-460px;width:440px;height:100%;background:var(--panel);
+  border-left:1px solid var(--borde);box-shadow:-10px 0 40px #0008;transition:right .25s;z-index:50;overflow:auto;padding:18px}
+#cajon.abierto{right:0}
+#cajon h2{font-family:var(--mono);color:var(--cian);font-size:18px;margin:0 0 4px}
+.acciones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+button.act{background:var(--panel2);border:1px solid var(--borde);color:var(--texto);
+  padding:9px;border-radius:8px;cursor:pointer;font-size:12.5px;transition:.15s}
+button.act:hover{border-color:var(--cian);color:var(--cian)}
+button.peligro:hover{border-color:var(--critica);color:var(--critica)}
+button.rep{grid-column:1/3;background:#06283d;border-color:var(--cian);color:var(--cian);font-weight:700}
+.cerrar{float:right;cursor:pointer;color:var(--tenue);font-size:22px;line-height:1}
+.skel{background:linear-gradient(90deg,#13203622,#1c2c4866,#13203622);
+  background-size:200% 100%;animation:carga 1.2s infinite;border-radius:6px;height:14px;margin:7px 0}
+@keyframes carga{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.rep-box{background:var(--panel2);border:1px solid var(--borde);border-radius:8px;padding:10px;margin-top:8px;font-family:var(--mono);font-size:12px}
+.mut{color:var(--tenue)}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">&#x1F441; ATA<b>LAYA</b></div>
+  <div class="sub">Sistema de Detecci&oacute;n de Intrusos &middot; Centro de Operaciones de Seguridad</div>
+  <div class="estado">
+    <span><span class="latido"></span> EN VIVO</span>
+    <span id="e-proc" class="mut">paquetes: —</span>
+    <span id="e-iface" class="mut">iface: —</span>
+  </div>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h3>Eventos en vivo</h3>
+        <div class="filtros">
+          <select id="f-sev"><option value="">Severidad: todas</option>
+            <option>CRITICA</option><option>ALTA</option><option>MEDIA</option><option>BAJA</option></select>
+          <select id="f-tipo"><option value="">Tipo: todos</option>
+            <option>DISPOSITIVO_NO_AUTORIZADO</option><option>PING_AL_IDS</option>
+            <option>ESCANEO_PUERTOS</option><option>PING_SWEEP</option><option>ESCANEO_ARP</option>
+            <option>IP_PELIGROSA</option><option>IP_BLOQUEADA</option><option>FIRMA</option><option>INCIDENTE</option></select>
+          <input id="f-q" placeholder="buscar IP / MAC / dominio…">
+        </div>
+        <div class="tabla-wrap">
+          <table><thead><tr><th>Hora</th><th>Sev</th><th>Tipo</th><th>Origen</th><th>Destino</th>
+            <th>Detalle</th><th>MITRE</th><th>PCAP</th></tr></thead>
+            <tbody id="t-eventos"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card"><h3>Severidad</h3><div id="grafica"></div></div>
+      <div class="card"><h3>Dispositivos vistos</h3><div class="lista-dev" id="lista-dev"></div></div>
+      <div class="card"><h3>Sitios visitados (DNS / HTTP / SNI)</h3>
+        <div class="lista-dev" id="lista-sitios"></div></div>
+    </div>
+  </div>
+</main>
+
+<div id="cajon">
+  <span class="cerrar" onclick="cerrarCajon()">&times;</span>
+  <h2 id="c-ip" class="mono">—</h2>
+  <div id="c-info" class="mut mono"></div>
+  <div class="acciones">
+    <button class="act" onclick="accion('whitelist/agregar')">+ Lista blanca</button>
+    <button class="act" onclick="accion('whitelist/quitar')">– Lista blanca</button>
+    <button class="act peligro" onclick="accion('bloquear')">&#x1F6AB; Bloquear</button>
+    <button class="act" onclick="accion('desbloquear')">Desbloquear</button>
+    <button class="act" onclick="accion('reportar')">&#x2709; Reportar abuso</button>
+    <button class="act rep" onclick="reputacion()">&#x1F50E; Analizar reputaci&oacute;n (VT + AbuseIPDB)</button>
+  </div>
+  <div id="c-rep"></div>
+  <h3 class="mono" style="color:var(--menta);font-size:12px">Eventos del dispositivo</h3>
+  <div id="c-eventos"></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

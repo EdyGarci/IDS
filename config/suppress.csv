@@ -1,0 +1,3 @@
+tipo,ip
+# Pares (tipo de evento, IP) que NO deben alertar. Ejemplo:
+# PING_AL_IDS,192.168.100.1

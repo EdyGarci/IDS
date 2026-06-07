@@ -1,0 +1,26 @@
+{
+  "_comentario": "Motor de firmas ATALAYA IDS. Agrega reglas sin tocar el codigo. campo: payload|url|user_agent|dns|sni. regex: insensible a mayusculas.",
+  "reglas": [
+    {"id": "SQLI-01", "nombre": "Inyeccion SQL", "severidad": "CRITICA", "campo": "payload",
+     "regex": "(union\\s+select|or\\s+1=1|'\\s*or\\s*'1'\\s*=\\s*'1|sleep\\(\\d+\\)|benchmark\\(|information_schema|@@version)",
+     "mitre": {"tactica": "Initial Access", "tecnica": "T1190 Exploit Public-Facing Application"}},
+    {"id": "XSS-01", "nombre": "Cross-Site Scripting (XSS)", "severidad": "ALTA", "campo": "payload",
+     "regex": "(<script[^>]*>|javascript:|onerror\\s*=|onload\\s*=|document\\.cookie|alert\\s*\\()",
+     "mitre": {"tactica": "Initial Access", "tecnica": "T1189 Drive-by Compromise"}},
+    {"id": "TRAV-01", "nombre": "Path Traversal", "severidad": "ALTA", "campo": "payload",
+     "regex": "(\\.\\./\\.\\./|\\.\\.\\\\|/etc/passwd|/etc/shadow|%2e%2e%2f|c:\\\\windows\\\\system32)",
+     "mitre": {"tactica": "Initial Access", "tecnica": "T1190 Exploit Public-Facing Application"}},
+    {"id": "TOOL-01", "nombre": "Herramienta ofensiva detectada", "severidad": "ALTA", "campo": "user_agent",
+     "regex": "(sqlmap|nikto|nmap|masscan|hydra|wfuzz|gobuster|dirbuster|metasploit|nessus|acunetix)",
+     "mitre": {"tactica": "Reconnaissance", "tecnica": "T1595 Active Scanning"}},
+    {"id": "TOOL-02", "nombre": "Herramienta ofensiva en payload", "severidad": "ALTA", "campo": "payload",
+     "regex": "(sqlmap|nikto/[0-9]|masscan|hydra)",
+     "mitre": {"tactica": "Reconnaissance", "tecnica": "T1595 Active Scanning"}},
+    {"id": "RSH-01", "nombre": "Reverse shell", "severidad": "CRITICA", "campo": "payload",
+     "regex": "(bash\\s+-i\\s+>&|/dev/tcp/\\d|nc\\s+(-e|-c)\\s|ncat\\s+.*--exec|python.*socket.*subprocess|sh\\s+-i\\s+2>&1|mkfifo\\s+/tmp/)",
+     "mitre": {"tactica": "Execution", "tecnica": "T1059 Command and Scripting Interpreter"}},
+    {"id": "DNS-01", "nombre": "Dominio sospechoso (DGA/tunel)", "severidad": "MEDIA", "campo": "dns",
+     "regex": "([a-z0-9]{25,}\\.(com|net|org|info)|\\.(tk|top|xyz)\\.?$)",
+     "mitre": {"tactica": "Command and Control", "tecnica": "T1071.004 DNS"}}
+  ]
+}

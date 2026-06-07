@@ -1,0 +1,15 @@
+[Unit]
+Description=ATALAYA IDS - Panel web SOC
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=edith
+WorkingDirectory=/home/edith/atalaya
+ExecStart=/home/edith/atalaya/venv/bin/python3 -m web.servidor
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
